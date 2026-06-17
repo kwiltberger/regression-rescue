@@ -1,0 +1,600 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Data Detective: Regression Rescue</title>
+
+  <style>
+    :root {
+      --navy:#0f2d44;
+      --blue:#2f80a8;
+      --light-blue:#f0f7fb;
+      --green:#3ca65c;
+      --light-green:#eefaf1;
+      --yellow:#f2b705;
+      --light-yellow:#fff8e6;
+      --purple:#9c64a6;
+      --light-purple:#f3e5f5;
+      --border:#d6e6ef;
+      --text:#1f2933;
+      --red:#b42318;
+      --light-red:#fff0f0;
+    }
+
+    * { box-sizing:border-box; }
+
+    body {
+      margin:0;
+      font-family:Arial, sans-serif;
+      background:linear-gradient(135deg, #f0f7fb, #eefaf1);
+      color:var(--text);
+      line-height:1.5;
+    }
+
+    .page {
+      max-width:1050px;
+      margin:0 auto;
+      padding:20px;
+    }
+
+    .header {
+      background:var(--navy);
+      color:white;
+      padding:28px;
+      border-radius:16px;
+      text-align:center;
+    }
+
+    .header h1 {
+      margin:0;
+      font-size:34px;
+    }
+
+    .card {
+      background:white;
+      border:1px solid var(--border);
+      border-left:8px solid var(--blue);
+      padding:18px;
+      border-radius:14px;
+      margin-top:18px;
+    }
+
+    .yellow { background:var(--light-yellow); border-left-color:var(--yellow); }
+    .green { background:var(--light-green); border-left-color:var(--green); }
+    .purple { background:var(--light-purple); border-left-color:var(--purple); }
+
+    h2, h3 { color:var(--navy); }
+
+    button {
+      background:var(--navy);
+      color:white;
+      border:none;
+      padding:12px 18px;
+      border-radius:10px;
+      font-weight:bold;
+      cursor:pointer;
+      margin-top:10px;
+      font-size:15px;
+    }
+
+    input, select, textarea {
+      width:100%;
+      padding:10px;
+      margin-top:8px;
+      border:1px solid var(--border);
+      border-radius:8px;
+      font-size:16px;
+      font-family:Arial, sans-serif;
+    }
+
+    textarea {
+      min-height:80px;
+    }
+
+    .hidden { display:none; }
+
+    .progress {
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .step {
+      flex:1 1 140px;
+      background:#f6f9fb;
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:10px;
+      text-align:center;
+      font-weight:bold;
+    }
+
+    .step.done {
+      background:var(--light-green);
+      border-color:var(--green);
+    }
+
+    .problem-box {
+      background:white;
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:14px;
+      margin:12px 0;
+    }
+
+    .equation {
+      background:var(--light-blue);
+      border:1px solid var(--border);
+      border-radius:10px;
+      padding:14px;
+      text-align:center;
+      font-size:24px;
+      font-weight:bold;
+      color:var(--navy);
+      margin:12px 0;
+    }
+
+    table {
+      border-collapse:collapse;
+      margin-top:10px;
+      width:100%;
+      max-width:420px;
+    }
+
+    th {
+      background:var(--navy);
+      color:white;
+    }
+
+    th, td {
+      border:1px solid var(--border);
+      padding:8px;
+      text-align:center;
+    }
+
+    svg {
+      background:white;
+      border:1px solid var(--border);
+      border-radius:10px;
+      width:100%;
+      max-width:520px;
+      height:auto;
+    }
+
+    .feedback {
+      display:none;
+      padding:12px;
+      border-radius:10px;
+      margin-top:12px;
+      font-weight:bold;
+    }
+
+    .feedback.good {
+      display:block;
+      background:var(--light-green);
+      border-left:8px solid var(--green);
+    }
+
+    .feedback.bad {
+      display:block;
+      background:var(--light-red);
+      border-left:8px solid var(--red);
+      color:var(--red);
+    }
+
+    .code {
+      font-size:26px;
+      font-weight:bold;
+      background:white;
+      border:2px dashed var(--purple);
+      padding:16px;
+      border-radius:12px;
+      text-align:center;
+      margin-top:14px;
+    }
+
+    .desmos-frame {
+      width:100%;
+      height:420px;
+      border:1px solid var(--border);
+      border-radius:10px;
+      margin-top:12px;
+    }
+
+    @media (max-width:700px) {
+      .header h1 { font-size:28px; }
+      .desmos-frame { height:360px; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="page">
+
+    <header class="header">
+      <h1>Data Detective: Regression Rescue</h1>
+      <p>Solve the cases using scatter plots, regression lines, predictions, and data reasoning.</p>
+    </header>
+
+    <section id="intro" class="card yellow">
+      <h2>Directions</h2>
+      <p>You are a Data Detective. Your job is to analyze data, find patterns, use Desmos to create a regression line, and explain what the model means.</p>
+      <p>You will complete 5 cases. Complete all cases correctly to unlock your completion code.</p>
+      <button onclick="startGame()">Start Investigation</button>
+    </section>
+
+    <section id="progressCard" class="card hidden">
+      <h2>Case Progress</h2>
+      <div class="progress">
+        <div id="s0" class="step">1. Trend</div>
+        <div id="s1" class="step">2. Regression</div>
+        <div id="s2" class="step">3. Interpret</div>
+        <div id="s3" class="step">4. Predict</div>
+        <div id="s4" class="step">5. Correlation</div>
+      </div>
+    </section>
+
+    <section id="game" class="card hidden">
+      <h2 id="caseTitle"></h2>
+      <div id="caseContent"></div>
+      <button onclick="checkAnswer()">Submit Answer</button>
+      <div id="feedback" class="feedback"></div>
+    </section>
+
+    <section id="complete" class="card purple hidden">
+      <h2>Investigation Complete!</h2>
+      <p>You solved all of the regression cases.</p>
+      <p>Write down this completion code:</p>
+      <div id="completionCode" class="code"></div>
+    </section>
+
+  </div>
+
+  <script>
+    let currentCase = 0;
+    let data = {};
+
+    function randChoice(arr) {
+      return arr[Math.floor(Math.random() * arr.length)];
+    }
+
+    function round1(num) {
+      return Math.round(num * 10) / 10;
+    }
+
+    function round2(num) {
+      return Math.round(num * 100) / 100;
+    }
+
+    function parseNumber(value) {
+      value = value.trim().replace("−", "-");
+      if (value.includes("/")) {
+        const parts = value.split("/");
+        return Number(parts[0]) / Number(parts[1]);
+      }
+      return Number(value);
+    }
+
+    function closeEnough(student, correct, tolerance = 0.15) {
+      return Math.abs(student - correct) <= tolerance;
+    }
+
+    function hasEnoughWords(text, minWords) {
+      return text.trim().split(/\s+/).filter(Boolean).length >= minWords;
+    }
+
+    function generateDataSet() {
+      const slope = randChoice([2, 2.5, 3, 3.5, 4]);
+      const intercept = randChoice([4, 6, 8, 10, 12]);
+      const noise = [-1, 1, 0, 2, -2];
+
+      const points = [];
+      for (let x = 1; x <= 5; x++) {
+        points.push([x, round1(slope * x + intercept + noise[x - 1])]);
+      }
+
+      return { slope, intercept, points };
+    }
+
+    function regression(points) {
+      const n = points.length;
+      const sumX = points.reduce((s,p) => s + p[0], 0);
+      const sumY = points.reduce((s,p) => s + p[1], 0);
+      const sumXY = points.reduce((s,p) => s + p[0] * p[1], 0);
+      const sumX2 = points.reduce((s,p) => s + p[0] * p[0], 0);
+
+      const m = (n * sumXY - sumX * sumY) / (n * sumX2 - sumX * sumX);
+      const b = (sumY - m * sumX) / n;
+
+      return { m: round2(m), b: round2(b) };
+    }
+
+    function startGame() {
+      const dataset = generateDataSet();
+      const reg = regression(dataset.points);
+
+      data = {
+        points: dataset.points,
+        regressionM: reg.m,
+        regressionB: reg.b,
+        predictionX: randChoice([6, 7, 8]),
+        interpretationEquation: {
+          m: randChoice([3.5, 4.2, 5.5, 6.1]),
+          b: randChoice([8, 10, 12, 15])
+        },
+        correlationScenario: randChoice([
+          {
+            text: "Ice cream sales and pool attendance both increase during hot weather.",
+            answer: "correlation",
+            reason: "Hot weather may explain both increases."
+          },
+          {
+            text: "A plant receives more water each week and grows taller over time.",
+            answer: "causation",
+            reason: "Water can directly help the plant grow."
+          },
+          {
+            text: "More people buy sunglasses and more people buy sunscreen during summer.",
+            answer: "correlation",
+            reason: "Summer weather may explain both increases."
+          },
+          {
+            text: "A student practices free throws every day and their shooting percentage improves.",
+            answer: "causation",
+            reason: "Practice can directly improve performance."
+          }
+        ])
+      };
+
+      document.getElementById("intro").classList.add("hidden");
+      document.getElementById("progressCard").classList.remove("hidden");
+      document.getElementById("game").classList.remove("hidden");
+
+      loadCase();
+    }
+
+    function drawScatter(points, trendType) {
+      const size = 420;
+      const pad = 45;
+      const maxX = 8;
+      const maxY = 40;
+
+      function sx(x) { return pad + (x / maxX) * (size - 2 * pad); }
+      function sy(y) { return size - pad - (y / maxY) * (size - 2 * pad); }
+
+      let svg = `<svg viewBox="0 0 ${size} ${size}">`;
+
+      for (let i = 0; i <= 8; i++) {
+        svg += `<line x1="${sx(i)}" y1="${pad}" x2="${sx(i)}" y2="${size-pad}" stroke="#e5edf3"/>`;
+      }
+
+      for (let i = 0; i <= 40; i += 5) {
+        svg += `<line x1="${pad}" y1="${sy(i)}" x2="${size-pad}" y2="${sy(i)}" stroke="#e5edf3"/>`;
+      }
+
+      svg += `<line x1="${pad}" y1="${size-pad}" x2="${size-pad}" y2="${size-pad}" stroke="#0f2d44" stroke-width="2"/>`;
+      svg += `<line x1="${pad}" y1="${pad}" x2="${pad}" y2="${size-pad}" stroke="#0f2d44" stroke-width="2"/>`;
+
+      points.forEach(p => {
+        svg += `<circle cx="${sx(p[0])}" cy="${sy(p[1])}" r="6" fill="#9c64a6"/>`;
+      });
+
+      svg += `<text x="${size/2}" y="${size-10}" text-anchor="middle" font-size="14" fill="#0f2d44">x</text>`;
+      svg += `<text x="15" y="${size/2}" text-anchor="middle" font-size="14" fill="#0f2d44">y</text>`;
+
+      svg += `</svg>`;
+      return svg;
+    }
+
+    function loadCase() {
+      const title = document.getElementById("caseTitle");
+      const content = document.getElementById("caseContent");
+      const feedback = document.getElementById("feedback");
+
+      feedback.className = "feedback";
+      feedback.innerHTML = "";
+
+      if (currentCase === 0) {
+        title.textContent = "Case 1: Identify the Trend";
+
+        const trend = randChoice(["positive", "negative", "none"]);
+        data.trend = trend;
+
+        let points = [];
+        if (trend === "positive") points = [[1,8],[2,12],[3,16],[4,19],[5,24],[6,27]];
+        if (trend === "negative") points = [[1,30],[2,26],[3,23],[4,18],[5,14],[6,10]];
+        if (trend === "none") points = [[1,16],[2,25],[3,10],[4,28],[5,17],[6,22]];
+
+        content.innerHTML = `
+          <div class="problem-box">
+            <p>Study the scatter plot below. What type of association is shown?</p>
+            ${drawScatter(points)}
+            <select id="answer">
+              <option value="">Choose an answer</option>
+              <option value="positive">Positive association</option>
+              <option value="negative">Negative association</option>
+              <option value="none">No association</option>
+            </select>
+          </div>
+        `;
+      }
+
+      if (currentCase === 1) {
+        title.textContent = "Case 2: Build the Regression Line";
+
+        let rows = data.points.map(p => `
+          <tr>
+            <td style="padding:8px; border:1px solid #d6e6ef;">${p[0]}</td>
+            <td style="padding:8px; border:1px solid #d6e6ef;">${p[1]}</td>
+          </tr>
+        `).join("");
+
+        content.innerHTML = `
+          <div class="problem-box">
+            <p>Use the Desmos Regression Tool to find the regression line for this data.</p>
+
+            <table>
+              <tbody>
+                <tr>
+                  <th>x</th>
+                  <th>y</th>
+                </tr>
+                ${rows}
+              </tbody>
+            </table>
+
+            <p>In Desmos, enter the data in a table and type:</p>
+            <div class="equation">y₁ ~ mx₁ + b</div>
+
+            <p style="text-align:center;">
+              <a href="https://www.desmos.com/calculator/uh2asknqdr" target="_blank" rel="noopener" style="background:#0f2d44; color:white; padding:10px 16px; text-decoration:none; border-radius:8px; display:inline-block; font-weight:bold;">
+                Open Desmos Regression Tool
+              </a>
+            </p>
+
+            <p>Type the slope, rounded to the nearest hundredth.</p>
+            <input id="slopeInput" placeholder="Example: 2.85">
+
+            <p>Type the y-intercept, rounded to the nearest hundredth.</p>
+            <input id="interceptInput" placeholder="Example: 4.70">
+          </div>
+        `;
+      }
+
+      if (currentCase === 2) {
+        title.textContent = "Case 3: Interpret the Model";
+
+        const m = data.interpretationEquation.m;
+        const b = data.interpretationEquation.b;
+
+        content.innerHTML = `
+          <div class="problem-box">
+            <p>A regression equation is shown below:</p>
+            <div class="equation">y = ${m}x + ${b}</div>
+
+            <p>If x represents hours practiced and y represents skill score, what does the slope mean?</p>
+            <select id="slopeMeaning">
+              <option value="">Choose an answer</option>
+              <option value="correct">The skill score increases by about ${m} points for each additional hour practiced.</option>
+              <option value="wrong1">The starting skill score is ${m}.</option>
+              <option value="wrong2">The total number of hours is ${m}.</option>
+            </select>
+
+            <p>What does the y-intercept mean?</p>
+            <select id="interceptMeaning">
+              <option value="">Choose an answer</option>
+              <option value="correct">The predicted skill score is ${b} when 0 hours are practiced.</option>
+              <option value="wrong1">The skill score increases by ${b} each hour.</option>
+              <option value="wrong2">The number of hours practiced is ${b}.</option>
+            </select>
+          </div>
+        `;
+      }
+
+      if (currentCase === 3) {
+        title.textContent = "Case 4: Make a Prediction";
+
+        const m = data.regressionM;
+        const b = data.regressionB;
+        const x = data.predictionX;
+        data.predictionY = round2(m * x + b);
+
+        content.innerHTML = `
+          <div class="problem-box">
+            <p>Use the regression equation below to make a prediction.</p>
+            <div class="equation">y = ${m}x + ${b}</div>
+            <p>Predict y when x = ${x}. Round to the nearest hundredth.</p>
+            <input id="answer" placeholder="Type predicted y-value">
+          </div>
+        `;
+      }
+
+      if (currentCase === 4) {
+        title.textContent = "Case 5: Correlation or Causation?";
+
+        content.innerHTML = `
+          <div class="problem-box">
+            <p>${data.correlationScenario.text}</p>
+
+            <p>Is this best described as correlation or causation?</p>
+            <select id="answer">
+              <option value="">Choose an answer</option>
+              <option value="correlation">Correlation</option>
+              <option value="causation">Causation</option>
+            </select>
+
+            <p>Explain your reasoning in one complete sentence.</p>
+            <textarea id="reasoning" placeholder="Explain why this is correlation or causation."></textarea>
+          </div>
+        `;
+      }
+    }
+
+    function checkAnswer() {
+      const feedback = document.getElementById("feedback");
+      let correct = false;
+
+      if (currentCase === 0) {
+        const answer = document.getElementById("answer").value;
+        correct = answer === data.trend;
+      }
+
+      if (currentCase === 1) {
+        const slope = parseNumber(document.getElementById("slopeInput").value);
+        const intercept = parseNumber(document.getElementById("interceptInput").value);
+
+        correct = closeEnough(slope, data.regressionM, 0.15) &&
+                  closeEnough(intercept, data.regressionB, 0.15);
+      }
+
+      if (currentCase === 2) {
+        const slopeMeaning = document.getElementById("slopeMeaning").value;
+        const interceptMeaning = document.getElementById("interceptMeaning").value;
+
+        correct = slopeMeaning === "correct" && interceptMeaning === "correct";
+      }
+
+      if (currentCase === 3) {
+        const answer = parseNumber(document.getElementById("answer").value);
+        correct = closeEnough(answer, data.predictionY, 0.15);
+      }
+
+      if (currentCase === 4) {
+        const answer = document.getElementById("answer").value;
+        const reasoning = document.getElementById("reasoning").value;
+
+        correct = answer === data.correlationScenario.answer && hasEnoughWords(reasoning, 6);
+      }
+
+      if (correct) {
+        feedback.className = "feedback good";
+        feedback.innerHTML = "Correct! Case solved.";
+
+        document.getElementById("s" + currentCase).classList.add("done");
+
+        setTimeout(() => {
+          currentCase++;
+          if (currentCase >= 5) {
+            completeGame();
+          } else {
+            loadCase();
+          }
+        }, 900);
+      } else {
+        feedback.className = "feedback bad";
+        feedback.innerHTML = "Not quite. Check the data, regression equation, prediction, or explanation and try again.";
+      }
+    }
+
+    function completeGame() {
+      document.getElementById("game").classList.add("hidden");
+      document.getElementById("complete").classList.remove("hidden");
+
+      document.getElementById("completionCode").textContent =
+        `REGRESSION-${Math.floor(1000 + Math.random() * 9000)}`;
+    }
+  </script>
+</body>
+</html>
